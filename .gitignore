@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+models/*
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.webm
+*.m4a
+VoiceShield-*.json
+.env
