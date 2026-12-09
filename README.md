@@ -1,42 +1,28 @@
-# VoiceShield — local audio forensics workshop prototype
+# VoiceShield 1.0.1 — Interactive Audio Deepfake Awareness Lab
 
-A defensive educational tool. Records human speech locally, accepts WAV/FLAC/OGG files, compares actual waveforms and STFT spectrograms, displays audio metadata, SHA-256 and optional offline neural-model scores. No speaker cloning, biometric enrollment, or external audio transmission. Use an authorized adult synthetic sample for the demonstration. The model is not bundled and the application cannot certify authenticity or identify a speaker.
+Educational workshop, not an authentication product. Requires existing VoiceShield installation, Python/FastAPI, and the two existing Egyptian samples in `egypt_workshop/`. No model download or GPU required. No personal audio or model weights included.
 
-## Windows (Python 3.11+)
+## Windows
+1. Extract this update into the existing VoiceShield folder. Do not delete or overwrite the original audio.
+2. Optional: run `VERIFY-EGYPT-SOURCE.cmd` to attempt independent source verification of the existing synthetic sample. It downloads only the identified public research row. If the service rejects the request or the samples differ, verification remains pending. The source label is then shown as reported, not independently verified. The original file is unchanged.
+3. Run `START-AWARENESS.cmd`. Presenter setup opens at http://127.0.0.1:8003/prepare. Check dataset license and service terms before any third-party upload. No automatic uploads. If permitted, test each clip externally and record actual service name, date, verdict and exact report/evidence reference. Keep the original reports. Save in the same browser (localStorage, keyed by audio hash). Two recorded observations are prefilled when their file hashes match.
+4. Open audience view, play A and B, enter show-of-hands counts, lock votes, reveal external observations, then reveal source labels and save JSON. A/B order is randomized on server startup. Same-browser reset does not erase saved reports. The local server binds only to loopback. This is a presenter-led vote, not a network voting service or exam security system.
 
-Run these commands in PowerShell:
+## Evidence
+- Genuine: `original_198_2`, stored dataset metadata, local SHA-256 match; source dataset https://huggingface.co/datasets/AhmedAshrafMarzouk/arabic-deepfake-audio-real-by-country-test
+- Synthetic: `fake_2997_3`, presenter-supplied sample, exact published match initially unverified. https://huggingface.co/datasets/AhmedAshrafMarzouk/arabic-deepfake-audio-fake-by-country-test
+- SHA-256 identifies bytes, not authenticity. External results are manually transcribed, not automatically authenticated. Neither two clips nor audience votes establish model accuracy.
+- External options: https://raidxai.com/products/voice and https://www.detectdeepfakes.com/detect/audio
+- Previous local exploratory benchmarks (40 labelled samples): 37.5%, 42.5%, 52.5% (last at exploratory logit threshold zero). Not validated for deployment. This workshop does not run these models or claim new accuracy.
 
-    py -3.11 -m venv .venv
-    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-    .\.venv\Scripts\python.exe setup_model.py
-    .\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
+For a GitHub review, publish only the code and documentation after reviewing the dataset terms. Do not commit audio, credentials, model files, virtual environments, raw reports or participant data. The workshop is locally hosted; GitHub alone does not run the Python server.
 
-Open http://127.0.0.1:8000. Internet is required for dependency/model installation only. The optional model download is about 355 MB according to its model card. Recordings are not intentionally persisted on the server; the upload library can temporarily spool large files to disk. Do not bind to a public interface. Keep microphone permissions limited to this session. Exported reports may contain file fingerprints, not audio samples. No automatic external requests in the app.
+## Fresh installation and review
+Run `SETUP-AWARENESS.cmd` (Python 3.11), then obtain the exact permitted Egyptian research samples and `genuine.json` separately from the presenter. Audio is intentionally not included in the release. No GPU or model weights required. Linux/macOS: create a Python venv, install `requirements-awareness.txt`, then run `python -m uvicorn awareness_server:app --host 127.0.0.1 --port 8003`.
 
-## Workshop, 10 minutes
+The audience UI delays fetching source labels until the final reveal. Local API access can still reveal them: this is a presenter-led experiment, not a secure examination or remote voting system. Full screen and language/theme persistence are supported; Clear local reports removes observations from the browser. Restart the server to reshuffle A/B. External observations and synthetic provenance remain unverified unless actual evidence is obtained.
 
-1. Instructor asks whether recognizing a voice proves identity (1 min).
-2. Record an ordinary sentence from a consenting participant and load a pre-arranged synthetic sample from an authorized adult (2 min).
-3. Play the two samples; audience guesses which is synthetic (2 min).
-4. Run both analyses; discuss actual waveforms, spectrograms, metadata and AI scores (3 min).
-5. Reveal known sample labels independently of detector; discuss mistakes and verify sensitive requests via a separate trusted channel (2 min).
+Run `python -m unittest discover -s tests -v` after installing httpx for development tests. Fixtures are generated non-speech WAVs, not research audio or an accuracy test. For GitHub, use the clean source bundle rather than the old working directory. No code license is assigned by this release; the owner can choose one.
 
-## Scientific limits and validation
-
-The candidate model uses XLS-R and returns two logits (0 = synthetic, 1 = genuine). Raw softmax scores per non-overlapping window (up to 4 s; trailing windows shorter than 2 s skipped) are displayed only as research signals. No thresholds or automatic authenticity verdict are supplied until validated locally. Speech detection is not implemented; noise/music may produce meaningless scores. Hashes show byte equality, not origin; STFT features are descriptive, not proof. Do not use scores for disciplinary/legal decisions. No claim of Iraqi Arabic accuracy or inference speed.
-
-Before the workshop: collect consented adult Iraqi Arabic genuine and synthetic speech, separate by speaker and generator; include clean and compressed/noisy samples. Use a development set for thresholds, freeze them, then evaluate independent test data. Report confusion matrix, false positive/negative rates, precision, recall, EER, and latency p50/p95, with sample count and uncertainty. Treat inconclusive cases separately. A small 50-clip pilot cannot establish general accuracy. Run the live demo offline before presenting, prepare backup audio examples, and disclose any misclassifications.
-
-Sources:
-- https://huggingface.co/Tamarillo/voice-deepfake-guard-base (candidate model, self-reported metrics; Apache-2.0)
-- https://huggingface.co/ArabicSpeech/ArA-DF-Baseline (Arabic baseline)
-- https://aclanthology.org/2026.arabicnlp-sharedtasks.189/ (Arabic dialect and acoustic robustness)
-- https://arxiv.org/abs/2503.02857 (real-world generalization)
-
-## Tests
-
-Run python -m unittest discover -s tests -v to check audio math, input limits, unavailable model and a mocked inference interface. Mocked inference is not an accuracy test. The real ONNX model and browser microphone must still be tested on your machine.
-
-## Private GitHub
-
-Clone this private repository using GitHub authentication. Do not commit recordings, model weights or secrets. Keep repository visibility private.
+## Recorded external observations (2026-12-09)
+Presenter-supplied Resemble AI report excerpts: genuine.wav Real Audio, aggregated score 11.36%, 19:09 UTC; synthetic.wav Deepfake Detected, aggregated score 99.20%, 19:14 UTC. The built-in observations appear only when the local SHA-256 and the report MD5 match. They are not authenticated provider responses. The synthetic report described the dialect as Levantine while the reported source dialect is Egyptian; independent dataset matching remains pending. Scores are not general accuracy estimates. No account identifiers are included. Browser report storage now uses a new key; old manual observations are not migrated, and clearing saves an empty override rather than reloading defaults.
